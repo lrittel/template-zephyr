@@ -29,8 +29,8 @@ _setup-venv:
     {{ "{{ just }}" }} west-update
     # Install Zephyr's Python dependencies and additional tools.
     {{ "{{ just }}" }} _pip3 install \
-        {% if use_commitizen -%}
-        commitizen \
+        {% if use_gitlint -%}
+        gitlint-core \
         {% endif -%}
         {% if use_pre_commit -%}
         pre-commit \

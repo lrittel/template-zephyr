@@ -16,7 +16,7 @@ from the template and to update projects after changes to this template.
 - [Just](https://just.systems/)
 - [direnv](https://direnv.net/)
 - [Nix](https://nix.dev/) (optional)
-- [commitizen](https://commitizen-tools.github.io/commitizen/) (optional)
+- [gitlint](https://jorisroovers.com/gitlint/) (optional)
 - [pre-commit](https://pre-commit.com/) (optional)
 
 
@@ -39,7 +39,7 @@ copier copy --trust https://github.com/lrittel/template-zephyr.git "$APPLICATION
 just setup
 
 # Create an initial commit.
-git commit -am "Init"
+git commit -am "chore: initial commit"
 
 # Follow the instructions in the generated repository
 # ($APPLICATION_PATH/README.md) to set up the development environment.
