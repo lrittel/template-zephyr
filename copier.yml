@@ -16,10 +16,8 @@ cmake_version:
 project_name:
   type: str
   help: How is the project called? The name should not contain any whitespace.
-  validator: |-
-    {% if not (project_name | regex_search('^[\\w+\\-]+$')) -%}
-    The project name contains invalid characters.
-    {%- endif %}
+  validator: >-
+    {% if not (project_name | regex_search('^[A-Za-z]([-_A-Za-z0-9]*[A-Za-z0-9])?$')) %}Use letters, digits, - and _ only. Start with a letter and end with a letter or digit.{% endif %}
 
 description:
   type: str
