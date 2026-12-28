@@ -32,6 +32,9 @@ shell that provides them, including direnv and Just.
 - `lib/`, `drivers/`: Shared code.  Applications enable it with Kconfig options.
 - `boards/`, `dts/`: Shared boards and devicetree bindings.
 - `zephyr/`: Makes this repository a Zephyr module.
+- `manifest/`: The West manifest, which pins the Zephyr version.
+- `deps/`, `.west/`, `.zephyr-sdk/`: Zephyr, its modules and the SDK.  Created by
+  `just setup` and ignored by Git.
 {#
 vim: set filetype=markdown.jinja
 #}

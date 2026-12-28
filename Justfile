@@ -1,3 +1,6 @@
+_list:
+    "{{ just_executable() }}" --list
+
 [group("test")]
 clean-test-projects:
     rm -rf test
@@ -11,10 +14,7 @@ create-test-projects: clean-test-projects
     mkdir -p test
 
     # All features enabled.
-    WORKSPACE="test/all-features"
-    FIRMWARE="$WORKSPACE/firmware"
-    mkdir -p "$WORKSPACE"
-    copier copy . "$FIRMWARE" --trust \
+    copier copy . "test/all-features" --trust \
         --data description="Tests my template" \
         --data project_name=all-features \
         --data zephyr_board="nucleo_l476rg" \
@@ -23,17 +23,14 @@ create-test-projects: clean-test-projects
 
     # No optional features enabled, except for the Nix flake: the tools it provides
     # may not be installed on this machine.  The CI tests the setup without it.
-    WORKSPACE="test/minimal-features"
-    FIRMWARE="$WORKSPACE/firmware"
-    mkdir -p "$WORKSPACE"
-    copier copy . "$FIRMWARE" --trust \
+    copier copy . "test/minimal-features" --trust \
         --data description="Tests my template" \
         --data project_name=minimal-features \
         --data zephyr_board="nucleo_l476rg" \
         --data use_github_workflow=false \
         --data use_nix_flake=true
 
-    for p in test/*/firmware ; do
+    for p in test/* ; do
         echo "+---------------------------------------"
         echo "| Setting up environment in $p ..."
         echo "+---------------------------------------"
@@ -49,7 +46,7 @@ run-test-project-builds:
     #!/usr/bin/env bash
     set -eu
 
-    for p in test/*/firmware ; do
+    for p in test/* ; do
         echo "+---------------------------------------"
         echo "| Building the apps in $p ..."
         echo "+---------------------------------------"
@@ -63,7 +60,7 @@ run-test-project-updates:
     #!/usr/bin/env bash
     set -eu
 
-    for p in test/*/firmware ; do
+    for p in test/* ; do
         echo "+---------------------------------------"
         echo "| Updating a copy of $p ..."
         echo "+---------------------------------------"

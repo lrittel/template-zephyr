@@ -12,10 +12,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      # West places the workspace in the parent directory of the repository.
       - uses: actions/checkout@v7
         with:
-          path: firmware
           # The application version is derived from the Git tags.
           fetch-depth: 0
 {% if use_nix_flake %}
@@ -36,14 +34,12 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .zephyr-sdk
-          key: zephyr-sdk-{% raw %}${{ runner.os }}-${{ hashFiles('firmware/west.yml', 'firmware/Justfile') }}{% endraw %}
+          key: zephyr-sdk-{% raw %}${{ runner.os }}-${{ hashFiles('manifest/west.yml', 'Justfile') }}{% endraw %}
 
       - name: Set up the workspace
-        working-directory: firmware
         run: |
           direnv allow
           just setup
 
       - name: Build all applications
-        working-directory: firmware
         run: just build-all

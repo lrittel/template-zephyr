@@ -14,7 +14,7 @@ just := "\"" + just_executable() + "\"" + " -f \"" + justfile() + "\""
 zephyr_board := "{{ zephyr_board }}"
 zephyr_sdk_toolchain := "{{ zephyr_sdk_toolchain }}"
 # Keep in sync with ZEPHYR_SDK_INSTALL_DIR in .envrc.
-sdk_dir := parent_directory(justfile_directory()) / ".zephyr-sdk"
+sdk_dir := justfile_directory() / ".zephyr-sdk"
 
 # List the available recipes if no recipe is specified.
 list:
@@ -33,9 +33,9 @@ _setup-venv:
     echo "Installing the pinned tools ..."
     {{ "{{ just }}" }} _pip3 install --quiet --disable-pip-version-check -r requirements.txt
 
-# Initialize the West workspace around this repository if necessary.
+# Initialize the West workspace in this repository if necessary.
 _init-workspace:
-    test -d ../.west || {{ "{{ just }}" }} west init --local .
+    test -d .west || {{ "{{ just }}" }} west init --local manifest
 
 # Install Zephyr's Python dependencies without changing the pinned tools.
 _install-zephyr-packages:
@@ -49,7 +49,7 @@ _install-sdk:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    VERSION="$(cat ../zephyr/SDK_VERSION)"
+    VERSION="$(cat deps/zephyr/SDK_VERSION)"
     BASE_URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$VERSION"
     ARCHIVE="zephyr-sdk-${VERSION}_linux-$(uname -m)_minimal.tar.xz"
     SDK_DIR="{{ "{{ sdk_dir }}" }}"
@@ -124,7 +124,6 @@ build-all:
 
 # Update the West workspace according to the manifest.
 [group('west')]
-[working-directory('..')]
 west-update:
     {{ "{{ just }}" }} west update
 
