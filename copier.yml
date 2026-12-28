@@ -116,14 +116,13 @@ use_nix_flake:
   help: Do you want to generate a flake.nix for the project?
   default: true
 
-use_vscode:
-  type: bool
-  help: Do you want to generate a development environment for VS Code?
-  default: true
-
 _subdirectory: "template"
 
 _tasks:
+  # Copier creates the directory even if there is no SVD file for the SOC.
+  # rmdir only removes empty directories, so existing files are safe.
+  - command: |
+      rmdir .svd 2>/dev/null || true
   # Also needed for updates: copier renders the template into temporary
   # directories that are not Git repositories, where `git add` would fail.
   # This is a no-op in existing repositories.
