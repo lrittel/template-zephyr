@@ -26,15 +26,9 @@ required.  The flake provides the other tools.
 #### Creating a New Project
 
 ```bash
-# Create a workspace directory.  The project directory will be place inside the
-# workspace.
-WORKSPACE="/path/to/workspace"
-mkdir -p "$WORKSPACE"
-cd "$WORKSPACE"
-
-# Generate the firmware repository in the workspace.  It contains one or more
-# applications and acts as the manifest repository.
-FIRMWARE_PATH="firmware"
+# Generate the firmware repository.  It contains one or more applications and is
+# also the West workspace.  It must not be inside of another West workspace.
+FIRMWARE_PATH="/path/to/firmware"
 copier copy --trust https://github.com/lrittel/template-zephyr.git "$FIRMWARE_PATH"
 # Answer the questions and generate the project ..
 
@@ -48,7 +42,8 @@ nix develop
 direnv allow
 
 # Initialize the west workspace and install the dependencies and the SDK.
-# The SDK is installed to .zephyr-sdk in the workspace directory.
+# Zephyr is checked out to deps/ and the SDK is installed to .zephyr-sdk/.  Both
+# are ignored by Git.
 just setup
 
 # Create the first application in apps/.
@@ -76,6 +71,15 @@ Update an existing project to the newest revision of this template:
 
 Updates never touch `apps/`.  Changes to the application skeleton only affect new
 applications.
+
+
+#### Migrating from a Workspace in the Parent Directory
+
+Older versions of this template placed the West workspace in the parent directory
+of the repository.  After updating, delete `.west/`, `zephyr/`, `modules/` and
+`.zephyr-sdk/` from the **parent** directory, then run `just setup`.  West refuses
+to create a workspace inside of another one.  Move your own changes to `west.yml`
+to `manifest/west.yml`.
 
 
 #### Migrating a Single-Application Project

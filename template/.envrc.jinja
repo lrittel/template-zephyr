@@ -4,7 +4,9 @@ use flake
 
 layout python3
 
-export ZEPHYR_SDK_INSTALL_DIR="$(expand_path ../.zephyr-sdk)"
+export ZEPHYR_SDK_INSTALL_DIR="$(expand_path .zephyr-sdk)"
+# West only looks for a Zephyr module in manifest/, not in the repository root.
+export EXTRA_ZEPHYR_MODULES="$PWD"
 
 # pre-commit is only available after `just setup`.
 if has pre-commit; then
