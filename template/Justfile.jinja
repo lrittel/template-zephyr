@@ -125,7 +125,9 @@ build-all:
 # Update the West workspace according to the manifest.
 [group('west')]
 west-update:
-    {{ "{{ just }}" }} west update
+    {{ "{{ just }}" }} west update --narrow --fetch-opt=--depth=1
+    # Zephyr's boot banner shows the version from this tag, which --narrow omits.
+    git -C deps/zephyr fetch --quiet --depth 1 --no-tags https://github.com/zephyrproject-rtos/zephyr refs/tags/v{{ zephyr_version }}:refs/tags/v{{ zephyr_version }}
 
 # Run the pre-commit hook manually.
 [group('ci')]
