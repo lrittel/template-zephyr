@@ -7,7 +7,7 @@
 
 #include "version.h"
 
-static LOG_MODULE_REGISTER(main);
+LOG_MODULE_REGISTER(main);
 
 #define SLEEP_TIME_MS 900
 #define LED0_NODE DT_ALIAS(led0)
