@@ -35,7 +35,12 @@ APPLICATION_PATH="application"
 copier copy --trust https://github.com/lrittel/template-zephyr.git "$APPLICATION_PATH"
 # Answer the questions and generate the project ..
 
-# Install dependencies and initialize the west workspace.
+# Allow direnv to load the development environment.
+cd "$APPLICATION_PATH"
+direnv allow
+
+# Initialize the west workspace and install the dependencies and the SDK.
+# The SDK is installed to .zephyr-sdk in the workspace directory.
 just setup
 
 # Create an initial commit.
@@ -54,7 +59,7 @@ Update an existing project to the newest revision of this template:
 
 1. `cd` into the application directory
 2. Run copier `$ copier update --trust .`
-3. Update west manifests `$ west update`
+3. Update the west workspace, the Python packages and the SDK: `$ just setup`
 
 
 ### Using Nix

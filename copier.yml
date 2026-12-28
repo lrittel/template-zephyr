@@ -3,11 +3,6 @@ zephyr_version:
   default: "4.5.1"
   when: false
 
-zephyr_sdk_version:
-  type: str
-  default: "1.0.1"
-  when: false
-
 cmake_version:
   type: str
   default: "4.1.2"

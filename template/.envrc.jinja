@@ -4,10 +4,13 @@ use flake
 
 layout python3
 
-export ZEPHYR_SDK_INSTALL_DIR="../.zephyr-sdk"
+export ZEPHYR_SDK_INSTALL_DIR="$(expand_path ../.zephyr-sdk)"
 
 {% if use_pre_commit -%}
-pre-commit install
+# pre-commit is only available after `just setup`.
+if has pre-commit; then
+  pre-commit install
+fi
 {%- endif %}
 {#
 vim: syntax=sh.jinja

@@ -36,16 +36,6 @@ create-test-projects: clean-test-projects
         --data use_nix_flake=true \
         --data use_pre_commit=false
 
-    for p in test/* ; do
-        echo "+---------------------------------------"
-        echo "| Initializing workspace in $p ..."
-        echo "+---------------------------------------"
-        pushd "$p"
-        west init --local "./application"
-        popd
-        echo "----------------------------------------"
-    done
-
     for p in test/*/application ; do
         echo "+---------------------------------------"
         echo "| Setting up environment in $p ..."

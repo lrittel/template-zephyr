@@ -6,9 +6,9 @@ from the template's Justfile.
 just := "\"" + just_executable() + "\"" + " -f \"" + justfile() + "\""
 
 zephyr_board := "{{ zephyr_board }}"
-zephyr_sdk_version := "{{ zephyr_sdk_version }}"
 zephyr_sdk_toolchain := "{{ zephyr_sdk_toolchain }}"
-sdk_dir := absolute_path(shell("direnv exec \"$1\" sh -c 'echo $ZEPHYR_SDK_INSTALL_DIR'", justfile_directory()))
+# Keep in sync with ZEPHYR_SDK_INSTALL_DIR in .envrc.
+sdk_dir := parent_directory(justfile_directory()) / ".zephyr-sdk"
 
 # List the available recipes if no recipe is specified.
 list:
@@ -22,46 +22,55 @@ _python3 *ARGS:
 _pip3 *ARGS:
     {{ "{{ just }}" }} _python3 -m pip "$@"
 
+# Install the pinned tools (including West).
 _setup-venv:
-    # Install West.
-    {{ "{{ just }}" }} _pip3 install west
-    # Install the rest of the workspace.
-    {{ "{{ just }}" }} west-update
-    # Install Zephyr's Python dependencies and additional tools.
-    {{ "{{ just }}" }} _pip3 install \
-        {% if use_gitlint -%}
-        gitlint-core \
-        {% endif -%}
-        {% if use_pre_commit -%}
-        pre-commit \
-        {% endif -%}
-        $({{ "{{ just }}" }} west packages pip)
+    {{ "{{ just }}" }} _pip3 install -r requirements.txt
 
-[working-directory('..')]
-_install_sdk:
+# Initialize the West workspace around this repository if necessary.
+_init-workspace:
+    test -d ../.west || {{ "{{ just }}" }} west init --local .
+
+# Install Zephyr's Python dependencies without changing the pinned tools.
+_install-zephyr-packages:
+    {{ "{{ just }}" }} _pip3 install -r requirements.txt $({{ "{{ just }}" }} west packages pip)
+
+# Install the SDK version required by the Zephyr version in the workspace.
+# `west sdk install` is not used because it reuses matching SDKs from outside of
+# the workspace.
+_install-sdk:
     #!/usr/bin/env bash
-    set -eauxo pipefail
+    set -euo pipefail
 
-    BASE_URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v{{ "{{ zephyr_sdk_version }}" }}"
-    ARCHIVE="zephyr-sdk-{{ "{{ zephyr_sdk_version }}" }}_linux-$(uname -m)_minimal.tar.xz"
-    ARCHIVE_DIR="zephyr-sdk-{{ "{{ zephyr_sdk_version }}" }}"
+    VERSION="$(cat ../zephyr/SDK_VERSION)"
+    BASE_URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$VERSION"
+    ARCHIVE="zephyr-sdk-${VERSION}_linux-$(uname -m)_minimal.tar.xz"
+    SDK_DIR="{{ "{{ sdk_dir }}" }}"
+    SDK="$SDK_DIR/zephyr-sdk-$VERSION"
 
-    if [ -d "{{ "{{ sdk_dir }}" }}/$ARCHIVE_DIR" ]; then
-        echo "SDK is already downloaded, not re-downloading ..."
+    if [ -d "$SDK" ]; then
+        echo "SDK $VERSION is already downloaded, not re-downloading ..."
     else
-        # Unpack the archive.
-        wget "$BASE_URL/$ARCHIVE"
-        wget -O - "$BASE_URL/sha256.sum" | shasum --check --ignore-missing
-        mkdir -p "{{ "{{ sdk_dir }}" }}"
-        tar -xf "$ARCHIVE" -C "{{ "{{ sdk_dir }}" }}"
-        rm "$ARCHIVE"
+        mkdir -p "$SDK_DIR"
+        # Only move the SDK to its final location once it is complete.
+        DOWNLOAD_DIR="$(mktemp -d "$SDK_DIR/download.XXXXXX")"
+        trap 'rm -rf "$DOWNLOAD_DIR"' EXIT
+        wget -nv -P "$DOWNLOAD_DIR" "$BASE_URL/$ARCHIVE" "$BASE_URL/sha256.sum"
+        (cd "$DOWNLOAD_DIR" && sha256sum --check --ignore-missing sha256.sum)
+        tar -xf "$DOWNLOAD_DIR/$ARCHIVE" -C "$DOWNLOAD_DIR"
+        mv "$DOWNLOAD_DIR/zephyr-sdk-$VERSION" "$SDK"
     fi
 
-    # Install toolchain and hosttools
-    cd "{{ "{{ sdk_dir }}" }}/$ARCHIVE_DIR" && ./setup.sh -t "{{ zephyr_sdk_toolchain }}" -h
+    # The SDK setup needs `file`, but hides the error message if it is missing.
+    if ! "{{ "{{ direnv }}" }}" exec . sh -c "command -v file" > /dev/null; then
+        echo "error: Please install 'file', it is required to install the SDK." >&2
+        exit 1
+    fi
 
-# Setup the venv managed by direnv.
-setup: _setup-venv _install_sdk
+    # Install the toolchain and the host tools.
+    "{{ "{{ direnv }}" }}" exec . "$SDK/setup.sh" -t "{{ "{{ zephyr_sdk_toolchain }}" }}" -h
+
+# Set up the workspace, the venv managed by direnv and the SDK.
+setup: _setup-venv _init-workspace west-update _install-zephyr-packages _install-sdk
 
 # Run the west command with the given parameters.
 [group('tools')]
