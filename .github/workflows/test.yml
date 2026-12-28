@@ -1,0 +1,63 @@
+name: Test the template
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-generated-project:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: all-features
+            features: true
+          - name: minimal-features
+            features: false
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: template
+          fetch-depth: 0
+
+      - uses: cachix/install-nix-action@v32
+        if: ${{ matrix.features }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - uses: extractions/setup-just@v4
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes direnv gperf
+
+      - name: Generate the project
+        run: |
+          mkdir workspace
+          pipx run --spec "copier>=9.11.0" copier copy template workspace/application \
+            --trust --defaults --vcs-ref HEAD \
+            --data project_name=${{ matrix.name }} \
+            --data zephyr_board=nucleo_l476rg \
+            --data use_gitlint=${{ matrix.features }} \
+            --data use_github_workflow=${{ matrix.features }} \
+            --data use_nix_flake=${{ matrix.features }} \
+            --data use_pre_commit=${{ matrix.features }}
+
+      - name: Set up the workspace
+        working-directory: workspace/application
+        run: |
+          direnv allow
+          just setup
+
+      - name: Build the application
+        working-directory: workspace/application
+        run: just build-app

@@ -1,0 +1,49 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      # West places the workspace in the parent directory of the repository.
+      - uses: actions/checkout@v7
+        with:
+          path: application
+          # The application version is derived from the Git tags.
+          fetch-depth: 0
+{% if use_nix_flake %}
+      - uses: cachix/install-nix-action@v32
+{% else %}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+{% endif %}
+      - uses: extractions/setup-just@v4
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes direnv gperf
+
+      - name: Cache the Zephyr SDK
+        uses: actions/cache@v6
+        with:
+          path: .zephyr-sdk
+          key: zephyr-sdk-{% raw %}${{ runner.os }}-${{ hashFiles('application/west.yml', 'application/Justfile') }}{% endraw %}
+
+      - name: Set up the workspace
+        working-directory: application
+        run: |
+          direnv allow
+          just setup
+
+      - name: Build the application
+        working-directory: application
+        run: just build-app
