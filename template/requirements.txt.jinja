@@ -1,12 +1,8 @@
 # Tools used by this project.  Zephyr's own Python dependencies are installed by
 # `just setup` according to the Zephyr version in west.yml.
 west==1.5.0
-{% if use_gitlint -%}
 gitlint-core==0.19.1
-{% endif -%}
-{% if use_pre_commit -%}
 pre-commit==4.7.0
-{% endif -%}
 {% if not use_nix_flake -%}
 cmake=={{ cmake_version }}
 ninja==1.13.0

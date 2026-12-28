@@ -1,0 +1,1 @@
+add_subdirectory_ifdef(CONFIG_GIT_VERSION git_version)

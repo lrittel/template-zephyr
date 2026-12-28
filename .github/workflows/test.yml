@@ -43,21 +43,34 @@ jobs:
       - name: Generate the project
         run: |
           mkdir workspace
-          pipx run --spec "copier>=9.11.0" copier copy template workspace/application \
+          pipx run --spec "copier>=9.11.0" copier copy template workspace/firmware \
             --trust --defaults --vcs-ref HEAD \
             --data project_name=${{ matrix.name }} \
             --data zephyr_board=nucleo_l476rg \
-            --data use_gitlint=${{ matrix.features }} \
             --data use_github_workflow=${{ matrix.features }} \
-            --data use_nix_flake=${{ matrix.features }} \
-            --data use_pre_commit=${{ matrix.features }}
+            --data use_nix_flake=${{ matrix.features }}
 
       - name: Set up the workspace
-        working-directory: workspace/application
+        working-directory: workspace/firmware
         run: |
           direnv allow
           just setup
 
-      - name: Build the application
-        working-directory: workspace/application
-        run: just build-app
+      - name: Create the applications
+        working-directory: workspace/firmware
+        run: |
+          just new-app blinky
+          just new-app second
+
+      - name: Build a single application
+        working-directory: workspace/firmware
+        run: just build-app blinky
+
+      - name: Build all applications
+        working-directory: workspace/firmware
+        run: just build-all
+
+      - name: Update the project
+        run: |
+          pipx install "copier>=9.11.0"
+          template/scripts/test-update.sh workspace/firmware

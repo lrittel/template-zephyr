@@ -2,12 +2,36 @@
 ## Dependencies
 
 - [direnv](https://direnv.net/)
+- [Just](https://just.systems/)
 - [CMake](https://cmake.org/), ≥{{ cmake_version }}
 - The dependencies [required by Zephyr](https://docs.zephyrproject.org/latest/develop/getting_started/installation_linux.html)
 {% if use_nix_flake -%}
 - [Nix](https://nix.dev/) (optional)
+
+With Nix, the other dependencies do not need to be installed: `nix develop` opens a
+shell that provides them, including direnv and Just.
 {%- endif %}
 
+
+## Usage
+
+- `direnv allow`: Allow direnv to load the environment.  Required once before
+  `just setup`.
+- `just setup`: Set up the West workspace, the Python packages and the SDK.
+- `just new-app NAME`: Create an application in `apps/`.
+- `just build-app NAME [BOARD]`: Build an application, by default for
+  `{{ zephyr_board }}`.
+- `just build-all`: Build all applications for the boards in their `sample.yaml`.
+
+
+## Structure
+
+- `apps/`: The applications.  They share one Zephyr version and one version
+  number, which is derived from Git tags (`v*`).
+- `.app-skeleton/`: The files that `just new-app` starts from.
+- `lib/`, `drivers/`: Shared code.  Applications enable it with Kconfig options.
+- `boards/`, `dts/`: Shared boards and devicetree bindings.
+- `zephyr/`: Makes this repository a Zephyr module.
 {#
 vim: set filetype=markdown.jinja
 #}

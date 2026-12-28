@@ -16,8 +16,11 @@ from the template and to update projects after changes to this template.
 - [Just](https://just.systems/)
 - [direnv](https://direnv.net/)
 - [Nix](https://nix.dev/) (optional)
-- [gitlint](https://jorisroovers.com/gitlint/) (optional)
-- [pre-commit](https://pre-commit.com/) (optional)
+- [pre-commit](https://pre-commit.com/) (optional, formats the generated files;
+  `just setup` installs it into the project's environment)
+
+If the project is generated with a Nix flake, only copier, Git and Nix are
+required.  The flake provides the other tools.
 
 
 #### Creating a New Project
@@ -29,25 +32,34 @@ WORKSPACE="/path/to/workspace"
 mkdir -p "$WORKSPACE"
 cd "$WORKSPACE"
 
-# Generate the application repository in the workspace.
-# The application repository will act as the manifest repository.
-APPLICATION_PATH="application"
-copier copy --trust https://github.com/lrittel/template-zephyr.git "$APPLICATION_PATH"
+# Generate the firmware repository in the workspace.  It contains one or more
+# applications and acts as the manifest repository.
+FIRMWARE_PATH="firmware"
+copier copy --trust https://github.com/lrittel/template-zephyr.git "$FIRMWARE_PATH"
 # Answer the questions and generate the project ..
 
+cd "$FIRMWARE_PATH"
+
+# Only if direnv and just are not installed: open the development shell of the
+# generated flake, which provides them.
+nix develop
+
 # Allow direnv to load the development environment.
-cd "$APPLICATION_PATH"
 direnv allow
 
 # Initialize the west workspace and install the dependencies and the SDK.
 # The SDK is installed to .zephyr-sdk in the workspace directory.
 just setup
 
+# Create the first application in apps/.
+just new-app my-app
+
 # Create an initial commit.
-git commit -am "chore: initial commit"
+git add .
+git commit -m "chore: initial commit"
 
 # Follow the instructions in the generated repository
-# ($APPLICATION_PATH/README.md) to set up the development environment.
+# ($FIRMWARE_PATH/README.md) to set up the development environment.
 
 # Start programming. :)
 ```
@@ -57,9 +69,45 @@ git commit -am "chore: initial commit"
 
 Update an existing project to the newest revision of this template:
 
-1. `cd` into the application directory
+1. `cd` into the firmware repository
 2. Run copier `$ copier update --trust .`
 3. Update the west workspace, the Python packages and the SDK: `$ just setup`
+
+
+Updates never touch `apps/`.  Changes to the application skeleton only affect new
+applications.
+
+
+#### Migrating a Single-Application Project
+
+Older versions of this template generated a repository with a single application
+in its root directory.  Copy the application before updating:
+
+```bash
+APP="apps/my-app"
+mkdir -p "$APP/boards"
+cp -r CMakeLists.txt prj.conf src "$APP/"
+cp boards/*.overlay "$APP/boards/"
+git add apps
+git commit -m "refactor: copy the application to $APP"
+copier update --trust .
+```
+
+Do not use `git mv`: copier would treat `CMakeLists.txt` and `prj.conf` as deleted
+and skip all new files with these names.  The update removes the original files
+that came from the template.  Delete your own leftovers in `src/` afterwards.
+
+Then adapt the application:
+
+1. `CMakeLists.txt`: Remove the `CMAKE_MODULE_PATH` and `GenerateVersionFromGit`
+   lines.
+2. `src/`: Delete `version.h.in`, remove its `configure_file()` call and include
+   `git_version.h` instead of `version.h`.
+3. `prj.conf`: Add `CONFIG_GIT_VERSION=y`.
+4. Copy `.app-skeleton/sample.yaml` and replace `@APP_NAME@`.
+5. Remove the old `build` directory and run `just setup`.
+
+The repository directory does not need to be renamed.
 
 
 ### Using Nix
@@ -75,7 +123,7 @@ This repository can be executed with `$ nix run`.
 #### Creating a New Project
 
 Same as above, but replace the copier command with:
-`$ nix run github:lrittel/template-zephyr copy --trust https://github.com/lrittel/template-zephyr.git "$APPLICATION_PATH"`
+`$ nix run github:lrittel/template-zephyr copy --trust https://github.com/lrittel/template-zephyr.git "$FIRMWARE_PATH"`
 
 
 #### Updating an Existing Project

@@ -92,16 +92,6 @@ zephyr_sdk_toolchain:
     - xtensa-sample_controller32_zephyr-elf
   when: "{{ zephyr_arch not in ['arm'] }}"
 
-use_pre_commit:
-  type: bool
-  help: Do you want to set up a pre-commit configuration?
-  default: true
-
-use_gitlint:
-  type: bool
-  help: Do you want to set up a gitlint configuration that checks for conventional commits?
-  default: true
-
 use_github_workflow:
   type: bool
   help: Do you want to generate GitHub Workflows?
@@ -123,19 +113,18 @@ _tasks:
   # directories that are not Git repositories, where `git add` would fail.
   # This is a no-op in existing repositories.
   - command: |
-      git init
+      git -c advice.defaultBranchName=false init --quiet
   # The pre-commit hook will likely fail. But we run the command for the fixups
   # anyways. Add || true to make sure that the copier operation does not fail
-  # when pre-commit reformats files.
+  # when pre-commit reformats files. The report on stdout is not interesting for the
+  # same reason, but keep stderr to see if a tool is missing.
   # Add files again to include the formatting changes done by pre-commit.
   - command: |
-      {% if use_pre_commit %}
-        git add .
-        {% if use_nix_flake %}
-          nix develop -c just run-pre-commit-all || true
-        {% else %}
-          just run-pre-commit-all || true
-        {% endif %}
+      git add .
+      {% if use_nix_flake %}
+        nix develop --quiet --no-warn-dirty -c just --quiet run-pre-commit-all > /dev/null || true
+      {% else %}
+        just --quiet run-pre-commit-all > /dev/null || true
       {% endif %}
       git add .
     when: "{{ _copier_operation in ['copy', 'update'] }}"

@@ -5,7 +5,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include "version.h"
+#include "git_version.h"
 
 LOG_MODULE_REGISTER(main);
 

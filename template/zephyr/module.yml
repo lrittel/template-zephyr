@@ -1,0 +1,9 @@
+# Makes this repository a Zephyr module, so that all applications can use the
+# shared code, boards and devicetree bindings.
+name: firmware
+build:
+  cmake: zephyr
+  kconfig: zephyr/Kconfig
+  settings:
+    board_root: .
+    dts_root: .

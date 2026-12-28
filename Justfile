@@ -12,72 +12,62 @@ create-test-projects: clean-test-projects
 
     # All features enabled.
     WORKSPACE="test/all-features"
-    APPLICATION="$WORKSPACE/application"
+    FIRMWARE="$WORKSPACE/firmware"
     mkdir -p "$WORKSPACE"
-    copier copy . "$APPLICATION" --trust \
+    copier copy . "$FIRMWARE" --trust \
         --data description="Tests my template" \
         --data project_name=all-features \
         --data zephyr_board="nucleo_l476rg" \
-        --data use_gitlint=true \
         --data use_github_workflow=true \
-        --data use_nix_flake=true \
-        --data use_pre_commit=true
+        --data use_nix_flake=true
 
-    # No optional features enabled.
+    # No optional features enabled, except for the Nix flake: the tools it provides
+    # may not be installed on this machine.  The CI tests the setup without it.
     WORKSPACE="test/minimal-features"
-    APPLICATION="$WORKSPACE/application"
+    FIRMWARE="$WORKSPACE/firmware"
     mkdir -p "$WORKSPACE"
-    copier copy . "$APPLICATION" --trust \
+    copier copy . "$FIRMWARE" --trust \
         --data description="Tests my template" \
         --data project_name=minimal-features \
         --data zephyr_board="nucleo_l476rg" \
-        --data use_gitlint=false \
         --data use_github_workflow=false \
-        --data use_nix_flake=true \
-        --data use_pre_commit=false
+        --data use_nix_flake=true
 
-    for p in test/*/application ; do
+    for p in test/*/firmware ; do
         echo "+---------------------------------------"
         echo "| Setting up environment in $p ..."
         echo "+---------------------------------------"
         direnv allow "$p"
+        just --justfile "$p/Justfile" new-app blinky
+        just --justfile "$p/Justfile" new-app second
         just --justfile "$p/Justfile" setup
-        echo "----------------------------------------"
-    done
-
-[group("test")]
-run-test-project-tests:
-    #!/usr/bin/env bash
-
-    for p in test/*/application ; do
-        echo "+---------------------------------------"
-        echo "| Running tests in $p ..."
-        echo "+---------------------------------------"
-        just --justfile "$p/Justfile" --allow-missing run-tests
         echo "----------------------------------------"
     done
 
 [group("test")]
 run-test-project-builds:
     #!/usr/bin/env bash
+    set -eu
 
-    for p in test/*/application ; do
+    for p in test/*/firmware ; do
         echo "+---------------------------------------"
-        echo "| Building app in in $p ..."
+        echo "| Building the apps in $p ..."
         echo "+---------------------------------------"
-        just --justfile "$p/Justfile" --allow-missing build-app
+        just --justfile "$p/Justfile" build-app blinky
+        just --justfile "$p/Justfile" build-all
         echo "----------------------------------------"
     done
 
 [group("test")]
-run-test-project-docs:
+run-test-project-updates:
     #!/usr/bin/env bash
+    set -eu
 
-    for p in test/*/application ; do
+    for p in test/*/firmware ; do
         echo "+---------------------------------------"
-        echo "| Building documentation in $p ..."
+        echo "| Updating a copy of $p ..."
         echo "+---------------------------------------"
-        just --justfile "$p/Justfile" --allow-missing build-docs
+        ./scripts/test-update.sh "$p"
         echo "----------------------------------------"
     done
 
@@ -86,6 +76,5 @@ run-test-project-docs:
 run-all-tests: \
         clean-test-projects \
         create-test-projects \
-        run-test-project-tests \
         run-test-project-builds \
-        run-test-project-docs
+        run-test-project-updates

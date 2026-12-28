@@ -4,14 +4,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+project(@APP_NAME@)
 
-# Set APPLICATION_VERSION
-include(GenerateVersionFromGit)
-
-project({{ project_name }})
-
-add_subdirectory(src)
+target_sources(app PRIVATE
+  src/main.c
+)
 {#
 vim: set filetype=cmake.jinja
 #}

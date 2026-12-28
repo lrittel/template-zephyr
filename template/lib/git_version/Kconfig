@@ -1,0 +1,5 @@
+config GIT_VERSION
+	bool "Version from Git"
+	help
+	  Provide git_version.h, which defines APPLICATION_VERSION based on the
+	  Git tags of this repository. The version is shared by all applications.
