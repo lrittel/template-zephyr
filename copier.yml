@@ -124,23 +124,23 @@ use_vscode:
 _subdirectory: "template"
 
 _tasks:
+  # Also needed for updates: copier renders the template into temporary
+  # directories that are not Git repositories, where `git add` would fail.
+  # This is a no-op in existing repositories.
   - command: |
       git init --initial-branch=main
-    when: "{{ _copier_operation }} == 'copy' }}"
   # The pre-commit hook will likely fail. But we run the command for the fixups
   # anyways. Add || true to make sure that the copier operation does not fail
   # when pre-commit reformats files.
   # Add files again to include the formatting changes done by pre-commit.
   - command: |
-      {% if use_nix %}
-        {% if use_pre_commit %}
-          nix develop -c "just run-pre-commit-all || true"
-        {% endif %}
-      {% else %}
-        {% if use_pre_commit %}
-          git add .
-          bash -c "just run-pre-commit-all || true"
+      {% if use_pre_commit %}
+        git add .
+        {% if use_nix_flake %}
+          nix develop -c just run-pre-commit-all || true
+        {% else %}
+          just run-pre-commit-all || true
         {% endif %}
       {% endif %}
       git add .
-    when: "{{ _copier_operation }} in ['copy', 'update'] }}"
+    when: "{{ _copier_operation in ['copy', 'update'] }}"

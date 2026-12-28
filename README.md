@@ -70,7 +70,7 @@ This repository can be executed with `$ nix run`.
 #### Creating a New Project
 
 Same as above, but replace the copier command with:
-`$ nix run github:lrittel/template-zephyr copy --trust https://github.com/lrittel/template-python.git "$APPLICATION_PATH"`
+`$ nix run github:lrittel/template-zephyr copy --trust https://github.com/lrittel/template-zephyr.git "$APPLICATION_PATH"`
 
 
 #### Updating an Existing Project
