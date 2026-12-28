@@ -1,5 +1,5 @@
-#ifndef VERSION_H
-#define VERSION_H
+#ifndef GIT_VERSION_H
+#define GIT_VERSION_H
 
 #define APPLICATION_VERSION "@APPLICATION_VERSION@"
 

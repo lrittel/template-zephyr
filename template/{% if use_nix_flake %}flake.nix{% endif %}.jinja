@@ -49,13 +49,18 @@
             gnumake
             ninja
             python3
-          ]);
+            wget
+            which
+          ])
+          ++ [
+            # Used until `just setup` installs the pinned version.  The wrapper
+            # keeps its Python dependencies out of the project's venv.
+            (pkgs.writeShellScriptBin "pre-commit" ''
+              exec ${pkgs.pre-commit}/bin/pre-commit "$@"
+            '')
+          ];
 
           env = {};
-
-          shellHook = ''
-            echo "Starting development environment..."
-          '';
         };
 
 {%- if use_github_workflow +%}

@@ -1,0 +1,8 @@
+# Used by `just build-all`.  List every board that this application supports.
+sample:
+  name: "@APP_NAME@"
+tests:
+  app.@APP_NAME@:
+    build_only: true
+    platform_allow:
+      - {{ zephyr_board }}
