@@ -21,8 +21,7 @@ create-test-projects: clean-test-projects
         --data use_gitlint=true \
         --data use_github_workflow=true \
         --data use_nix_flake=true \
-        --data use_pre_commit=true \
-        --data use_vscode=true
+        --data use_pre_commit=true
 
     # No optional features enabled.
     WORKSPACE="test/minimal-features"
@@ -35,8 +34,7 @@ create-test-projects: clean-test-projects
         --data use_gitlint=false \
         --data use_github_workflow=false \
         --data use_nix_flake=true \
-        --data use_pre_commit=false \
-        --data use_vscode=false
+        --data use_pre_commit=false
 
     for p in test/* ; do
         echo "+---------------------------------------"
