@@ -18,7 +18,7 @@ create-test-projects: clean-test-projects
         --data description="Tests my template" \
         --data project_name=all-features \
         --data zephyr_board="nucleo_l476rg" \
-        --data use_commitizen=true \
+        --data use_gitlint=true \
         --data use_github_workflow=true \
         --data use_nix_flake=true \
         --data use_pre_commit=true \
@@ -32,7 +32,7 @@ create-test-projects: clean-test-projects
         --data description="Tests my template" \
         --data project_name=minimal-features \
         --data zephyr_board="nucleo_l476rg" \
-        --data use_commitizen=false \
+        --data use_gitlint=false \
         --data use_github_workflow=false \
         --data use_nix_flake=true \
         --data use_pre_commit=false \

@@ -101,9 +101,9 @@ use_pre_commit:
   help: Do you want to set up a pre-commit configuration?
   default: true
 
-use_commitizen:
+use_gitlint:
   type: bool
-  help: Do you want to set up a commitizen configuration?
+  help: Do you want to set up a gitlint configuration that checks for conventional commits?
   default: true
 
 use_github_workflow:
