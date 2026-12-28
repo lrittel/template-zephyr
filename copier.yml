@@ -128,7 +128,7 @@ _tasks:
   # directories that are not Git repositories, where `git add` would fail.
   # This is a no-op in existing repositories.
   - command: |
-      git init --initial-branch=main
+      git init
   # The pre-commit hook will likely fail. But we run the command for the fixups
   # anyways. Add || true to make sure that the copier operation does not fail
   # when pre-commit reformats files.
