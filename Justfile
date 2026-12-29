@@ -1,6 +1,10 @@
 _list:
     "{{ just_executable() }}" --list
 
+# Runs every check.
+[group("test")]
+check: run-all-tests
+
 [group("test")]
 clean-test-projects:
     rm -rf test
